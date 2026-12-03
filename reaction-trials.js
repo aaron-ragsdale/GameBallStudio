@@ -8,7 +8,7 @@ class ReactionTrialGame {
  resetTrial(now){this.state='settle';this.stableSince=null;this.last=null;this.due=Infinity;this.cueAt=null;this.nextAt=now;}
  interrupt(now){if(this.state!=='done')this.resetTrial(now);}
  finishTrial(now,status,ms=null){
-  const row={trial:this.results.length+1,status,ms,points:ms===null?0:ReactionTrialGame.points(ms)};
+  const row={trial:this.results.length+1,status,ms,points:status==='early'?-500:status==='miss'?-250:ReactionTrialGame.points(ms)};
   this.results.push(row);this.lastResult=row;if(status==='early')this.early++;if(status==='miss')this.misses++;
   this.state=this.results.length>=this.trials?'done':'feedback';this.nextAt=now+1000;this.cueAt=null;return {type:'result',...row};
  }
