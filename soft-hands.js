@@ -1,9 +1,9 @@
 /* Soft Hands: acceleration-based catch impact, not direct force. Times in seconds, magnitude in m/s². */
 class SoftHandsDetector {
- constructor(minAir=.3){this.minAir=minAir;this.catches=[];this.last=null;this.resetMotion();}
+ constructor(minAir=.3,target=10){this.minAir=minAir;this.target=Math.max(1,Math.min(100,Math.round(target)));this.catches=[];this.last=null;this.resetMotion();}
  resetMotion(){this.last=null;this.low=null;this.contact=null;this.stable=null;this.armed=false;}
  feed(t,m){
-  if(!Number.isFinite(t)||!Number.isFinite(m)||this.catches.length>=10)return null;
+  if(!Number.isFinite(t)||!Number.isFinite(m)||this.catches.length>=this.target)return null;
   if(this.last!==null&&(t<=this.last||t-this.last>.18))this.resetMotion();
   this.last=t;
   const g=m/9.80665,rest=g>=.75&&g<=1.25;
