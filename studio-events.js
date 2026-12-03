@@ -13,7 +13,7 @@ class StudioEvents {
     const conditions=(Array.isArray(s?.conditions)?s.conditions:[]).slice(0,4).filter(c=>allowed.includes(c?.sensor)&&['>','>=','<','<=','==','!='].includes(c.op)&&Number.isFinite(Number(c.threshold))).map(c=>({sensor:c.sensor,op:c.op,threshold:clamp(c.threshold,0,-1e6,1e6)}));
     return {conditions,join:s?.join==='OR'?'OR':'AND',hold:clamp(s?.hold,0,0,10000),within:clamp(s?.within,1000,50,30000)};
    }):[];
-   if(!steps.length||steps.some(s=>!s.conditions.length))return [];
+   if(!steps.length||steps.some((s,i)=>!s.conditions.length||s.conditions.length!==e.steps[i].conditions?.length))return [];
    ids.add(e.id);names.add(name.toLowerCase());return [{id:e.id,name,steps,cooldown:clamp(e.cooldown,300,0,30000)}];
   });
  }
