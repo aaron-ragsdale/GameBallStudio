@@ -60,8 +60,21 @@ async def relay(request):
         listeners.discard(ws)
     return ws
 
+def serve_file(path):
+    # Avoid FileResponse/sendfile and conditional/range handling for this LAN test.
+    mime = {".html":"text/html", ".js":"application/javascript", ".css":"text/css"}[path.suffix]
+    response = web.Response(body=path.read_bytes(), content_type=mime,
+                            charset="utf-8", headers={"Cache-Control":"no-store"})
+    response.force_close()
+    return response
+
 async def index(request):
-    return web.FileResponse(ROOT / "index.html")
+    return serve_file(ROOT / "index.html")
+
+async def health(request):
+    response = web.Response(text="GameBallStudio hub is reachable\n", headers={"Cache-Control":"no-store"})
+    response.force_close()
+    return response
 
 async def asset(request):
     name = request.match_info["name"]
@@ -70,7 +83,7 @@ async def asset(request):
     path = ROOT / name
     if not path.is_file():
         raise web.HTTPNotFound()
-    return web.FileResponse(path)
+    return serve_file(path)
 
 def local_ip():
     try:
@@ -83,10 +96,11 @@ def local_ip():
 app = web.Application()
 app.router.add_get("/", index)
 app.router.add_get("/ws", relay)
+app.router.add_get("/health", health)
 app.router.add_get("/{name}", asset)
 if __name__ == "__main__":
     print("GameBallStudio local hub", flush=True)
     print("Laptop Chrome: http://localhost:8080/ball2.html", flush=True)
     print("iPad Safari:   http://" + local_ip() + ":8080/ball2.html", flush=True)
     print("Hub key: " + TOKEN, flush=True)
-    web.run_app(app,host="0.0.0.0",port=8080,access_log=None)
+    web.run_app(app,host="0.0.0.0",port=8080,access_log_format='%a "%r" %s %b')
