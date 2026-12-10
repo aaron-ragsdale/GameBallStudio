@@ -37,7 +37,15 @@ async def relay(request):
                 d = json.loads(msg.data)
                 if not isinstance(d, dict) or not all(type(d.get(k)) in (int,float) and math.isfinite(d[k]) for k in ("x","y","z","t")):
                     continue
-                payload = json.dumps({k:d[k] for k in ("x","y","z","t")})
+                kind = d.get("kind", "ball1")
+                if kind not in ("ball1", "ball2"):
+                    continue
+                packet = {k:d[k] for k in ("x","y","z","t")}
+                packet["kind"] = kind
+                for k in ("gx","gy","gz","air"):
+                    if type(d.get(k)) in (int,float) and math.isfinite(d[k]):
+                        packet[k] = d[k]
+                payload = json.dumps(packet)
             except (ValueError, TypeError, OverflowError):
                 continue
             async def send(target):
@@ -78,7 +86,7 @@ app.router.add_get("/ws", relay)
 app.router.add_get("/{name}", asset)
 if __name__ == "__main__":
     print("GameBallStudio local hub", flush=True)
-    print("Laptop Chrome: http://localhost:8080/ball1.html", flush=True)
-    print("iPad Safari:   http://" + local_ip() + ":8080/ball1.html", flush=True)
+    print("Laptop Chrome: http://localhost:8080/ball2.html", flush=True)
+    print("iPad Safari:   http://" + local_ip() + ":8080/ball2.html", flush=True)
     print("Hub key: " + TOKEN, flush=True)
     web.run_app(app,host="0.0.0.0",port=8080,access_log=None)
